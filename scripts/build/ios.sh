@@ -7,6 +7,10 @@
 set -uo pipefail
 ROOT=${GITHUB_WORKSPACE:-$PWD}; mkdir -p "$ROOT/results"; LOG="$ROOT/results/build-ios.log"
 cd "$1" || exit 1
+if [ -n "${EXPO_PUBLIC_BACKEND_URL:-}" ]; then
+  export EXPO_PUBLIC_BACKEND_URL
+  printf 'EXPO_PUBLIC_BACKEND_URL=%s\\n' "$EXPO_PUBLIC_BACKEND_URL" > .env
+fi
 FW=$2; [ "$FW" = auto ] && FW=$(bash "$ROOT/scripts/build/detect.sh")
 echo "Framework: $FW"
 q() { "$@" >>"$LOG" 2>&1; }
