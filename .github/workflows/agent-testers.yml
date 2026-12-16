@@ -10,10 +10,10 @@ on:
     inputs:
       android_personas:
         description: Android personas from personas.json (comma-separated, all = every Android persona, none = skip Android)
-        default: "anna,malik"
+        default: "all"
       ios_personas:
         description: iOS personas from personas.json (comma-separated, all = every iOS persona, none = skip iOS)
-        default: "clara,jonas"
+        default: "all"
       web_personas:
         description: Web personas from personas.json, a phone's browser on web_url (comma-separated, all = every web persona, none = skip the web)
         default: "none"
@@ -22,13 +22,13 @@ on:
         default: ""
       app_dir:
         description: App folder (where package.json is)
-        default: demo-app
+        default: frontend
       app_id:
         description: Android package / iOS bundle id (if a platform uses another id, the one inside its built app is used)
-        default: com.example.tinytodo
+        default: com.emergent.wingedplanner.tuj649
       framework:
         description: auto, flutter, expo, react-native, capacitor, nativescript, kmp, native or maui
-        default: auto
+        default: expo
       android_build:
         description: "Custom Android build command or prebuilt download (optional, then set apk_path)"
         default: ""
@@ -44,15 +44,18 @@ on:
       build_args:
         description: "Extra arguments for the automatic build, both platforms: --dart-define=API_URL=https://... for Flutter, Gradle and xcodebuild arguments for the others. Public on a public repo: put keys in the BUILD_ARGS secret"
         default: ""
+      backend_url:
+        description: "Winged backend URL (must be reachable by the test devices)"
+        default: "https://winged-layout-repair.preview.emergentagent.com"
       source_repo:
         description: owner/name of the app repo (empty = this repo)
-        default: ""
+        default: "soumyakrish001-ctrl/winged-layout-repair"
       ref:
         description: Branch, tag or full SHA of the app repo (empty = default branch)
-        default: ""
+        default: "main"
       brief:
         description: Agent brief file
-        default: AGENT_BRIEF.md
+        default: briefs/winged.md
       bug_report:
         description: "Bug to reproduce instead of exploring: an issue (owner/repo#123 or its URL) or the steps as text. Agents follow it: read it first"
         default: ""
@@ -163,6 +166,7 @@ jobs:
           BUILD_ARGS_SECRET: ${{ secrets.BUILD_ARGS }}
           ARTIFACT: ${{ inputs.apk_path }}
           FRAMEWORK: ${{ inputs.framework }}   # through env, like the others: ${{ }} in run: is shell
+          EXPO_PUBLIC_BACKEND_URL: ${{ inputs.backend_url }}
         run: bash scripts/build/android.sh "$APP_DIR" "$FRAMEWORK"
       # Public: which source was built and the hash of the APK, nothing from inside it
       - name: What was built
@@ -227,6 +231,7 @@ jobs:
           ARTIFACT: ${{ inputs.ios_app_path }}
           IOS_SCHEME: ${{ vars.IOS_SCHEME }}   # optional repo variable, for projects with several schemes
           FRAMEWORK: ${{ inputs.framework }}   # through env, like the others: ${{ }} in run: is shell
+          EXPO_PUBLIC_BACKEND_URL: ${{ inputs.backend_url }}
         run: bash scripts/build/ios.sh "$APP_DIR" "$FRAMEWORK"
       - name: Encrypt .app
         env: { ARTIFACT_PASSPHRASE: "${{ secrets.ARTIFACT_PASSPHRASE }}" }
